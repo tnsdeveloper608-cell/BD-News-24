@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BD News 24 - বাংলা সংবাদ সেবা</title>
+    <!-- Google Font 'Hind Siliguri' -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563EB;
+            --primary-hover: #1D4ED8;
+            --bg-main: #F3F4F6;
+            --bg-card: #FFFFFF;
+            --text-main: #1F2937;
+            --text-muted: #4B5563;
+            --border: #E5E7EB;
+            --heart-active: #EF4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Hind Siliguri', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding-top: 110px; /* Space for Top Bar */
+            padding-bottom: 75px; /* Space for Bottom Navigation */
+        }
+
+        /* Top Bar styling */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .top-bar.hide {
+            transform: translateY(-100%);
+        }
+
+        .header-brand {
+            width: 100%;
+            max-width: 600px;
+            padding: 12px 16px 4px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--heart-active);
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.8; }
+        }
+
+        /* Categories Scrollbar styling */
+        .categories-container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding: 8px 16px 12px 16px;
+            gap: 8px;
+            scrollbar-width: none; /* Firefox */
+        }
+
+        .categories-container::-webkit-scrollbar {
+            display: none; /* Safari and Chrome */
+        }
+
+        .chip {
+            white-space: nowrap;
+            padding: 6px 16px;
+            background-color: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chip.active {
+            background-color: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        /* Main Feed area styling */
+        .feed-container {
+            width: 100%;
+            max-width: 600px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Card Design styling */
+        .news-card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-card:active {
+            transform: scale(0.99);
+        }
+
+        .card-img-wrapper {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #E5E7EB;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.3s ease;
+        }
+
+        .card-content {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+
+        .source-tag {
+            background-color: #EFF6FF;
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .time-tag {
+            color: var(--text-muted);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.4;
+            color: var(--text-main);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-description {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #FCFDFE;
+        }
+
+        .read-more-btn {
+            color: var(--primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .read-more-btn:hover {
+            color: var(--primary-hover);
+        }
+
+        .heart-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .heart-btn:active {
+            transform: scale(0.85);
+        }
+
+        .heart-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: var(--text-muted);
+            stroke-width: 2;
+            transition: stroke 0.2s, fill 0.2s;
+        }
+
+        .heart-btn.active svg {
+            fill: var(--heart-active);
+            stroke: var(--heart-active);
+        }
+
+        /* --- PRO SHARE BUTTON --- */
+        .share-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s, transform 0.2s;
+            color: var(--text-muted);
+        }
+
+        .share-btn:active {
+            transform: scale(0.85);
+            background-color: var(--border);
+        }
+
+        /* --- IN-APP READER (ARTICLE VIEW) STYLING --- */
+        .article-detail-card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .back-btn {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s;
+            width: fit-content;
+        }
+
+        .back-btn:active {
+            background-color: var(--bg-main);
+        }
+
+        .article-detail-body p {
+            margin-bottom: 16px;
+        }
+
+        .article-detail-body img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 12px 0;
+        }
+
+        .original-link-btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .original-link-btn:active {
+            background-color: var(--primary-hover);
+        }
+
+        /* --- RELATED CARD COMPONENT --- */
+        .related-card {
+            display: flex;
+            gap: 12px;
+            cursor: pointer;
+            align-items: center;
+            background: #F9FAFB;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .related-card:active {
+            transform: scale(0.98);
+            background-color: var(--border);
+        }
+
+        /* --- UNIQUE BOTTOM SHARE SHEET --- */
+        .share-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 1099;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .share-backdrop.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .share-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--bg-card);
+            border-radius: 24px 24px 0 0;
+            z-index: 1100;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px 20px 32px 20px;
+            box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.15);
+        }
+        .share-sheet.show {
+            transform: translateY(0);
+        }
+
+        .sheet-handle {
+            width: 40px;
+            height: 5px;
+            background-color: var(--border);
+            border-radius: 10px;
+            margin: 0 auto 16px auto;
+        }
+
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .sheet-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .sheet-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .share-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        @media (max-width: 400px) {
+            .share-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .share-option {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: transform 0.15s;
+        }
+        .share-option:active {
+            transform: scale(0.9);
+        }
+
+        .share-icon-wrap {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+        }
+        .share-icon-wrap svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .share-icon-wrap.wa { background-color: #25D366; }
+        .share-icon-wrap.fb { background-color: #1877F2; }
+        .share-icon-wrap.tg { background-color: #26A5E4; }
+        .share-icon-wrap.tw { background-color: #000000; }
+        .share-icon-wrap.cp { background-color: #4B5563; }
+        .share-icon-wrap.sys { background-color: var(--primary); }
+
+        /* --- TOAST NOTIFICATION --- */
+        #toast-notification {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #1F2937;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        #toast-notification.show {
+            opacity: 1;
+        }
+
+        /* --- ADVERTISING CONTAINERS --- */
+        
+        /* Middle Ad Container */
+        .ad-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 8px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .ad-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .ad-iframe-wrapper {
+            width: 300px;
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Top Ad Container */
+        .top-ad-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            width: 100%;
+        }
+
+        .top-ad-wrapper {
+            width: 100%;
+            max-width: 468px;
+            height: 60px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            scrollbar-width: none;
+        }
+
+        .top-ad-wrapper::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Bottom Ad Container */
+        .bottom-ad-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+            margin-bottom: 16px;
+            gap: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            width: 100%;
+        }
+
+        .native-ad-box {
+            width: 100%;
+            min-height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .banner-ad-320 {
+            width: 320px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Bottom Navigation styling */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border);
+            height: 64px;
+            z-index: 100;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .bottom-nav.hide {
+            transform: translateY(100%);
+        }
+
+        .nav-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            flex: 1;
+            height: 100%;
+            gap: 4px;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .nav-tab svg {
+            width: 22px;
+            height: 22px;
+            stroke: var(--text-muted);
+            stroke-width: 2;
+            fill: none;
+            transition: stroke 0.2s, transform 0.2s;
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+        }
+
+        .nav-tab.active svg {
+            stroke: var(--primary);
+        }
+
+        /* Skeleton Loader styling */
+        .skeleton-card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #E5E7EB 25%, #F3F4F6 50%, #E5E7EB 75%);
+            background-size: 200% 100%;
+            animation: loading-shimmer 1.5s infinite;
+        }
+
+        @keyframes loading-shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .skeleton-image {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+        }
+
+        .skeleton-content {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .skeleton-meta {
+            width: 40%;
+            height: 14px;
+            border-radius: 4px;
+        }
+
+        .skeleton-line {
+            width: 100%;
+            height: 18px;
+            border-radius: 4px;
+        }
+
+        .skeleton-line-short {
+            width: 80%;
+            height: 18px;
+            border-radius: 4px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            gap: 12px;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            stroke: var(--text-muted);
+            opacity: 0.6;
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <header id="top-bar" class="top-bar">
+        <div class="header-brand">
+            <a href="#" class="logo" onclick="resetToHome(event)">
+                <span class="logo-dot"></span>BD News 24
+            </a>
+        </div>
+        <div id="categories-container" class="categories-container">
+            <!-- Dynamic Category Chips loaded here -->
+        </div>
+    </header>
+
+    <!-- Main Feed Area -->
+    <main class="feed-container">
+        
+        <!-- TOP AD CONTAINER (468x60) - অলওয়েজ ভিজিবল থাকবে -->
+        <div id="top-ad-container" class="top-ad-container">
+            <span class="ad-label">বিজ্ঞাপন</span>
+            <div class="top-ad-wrapper" id="top-ad-iframe-wrapper"></div>
+        </div>
+
+        <!-- News Feed Container -->
+        <div id="news-feed"></div>
+
+        <!-- In-App Reader (Article Detail View Container) -->
+        <div id="article-detail-view" class="hidden"></div>
+
+        <!-- BOTTOM AD CONTAINER - অলওয়েজ ভিজিবল থাকবে -->
+        <div id="bottom-ad-container" class="bottom-ad-container">
+            <span class="ad-label">বিজ্ঞাপন</span>
+            <!-- Native ad container -->
+            <div id="container-0e5ac0578648ff355cf9b31ac5c7ddc7" class="native-ad-box"></div>
+            <!-- Mobile 320x50 Banner ad container -->
+            <div class="banner-ad-320" id="bottom-banner-iframe-wrapper"></div>
+        </div>
+
+        <!-- Skeleton Loader -->
+        <div id="skeleton-loader" class="hidden">
+            <div class="skeleton-card">
+                <div class="skeleton-image shimmer"></div>
+                <div class="skeleton-content">
+                    <div class="skeleton-meta shimmer"></div>
+                    <div class="skeleton-line shimmer"></div>
+                    <div class="skeleton-line-short shimmer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State Message -->
+        <div id="empty-state" class="empty-state hidden">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <p id="empty-message">কোনো তথ্য পাওয়া যায়নি</p>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="bottom-nav" class="bottom-nav">
+        <button class="nav-tab active" data-tab="home" onclick="switchTab('home')">
+            <svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            হোম
+        </button>
+        <button class="nav-tab" data-tab="saved" onclick="switchTab('saved')">
+            <svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+            সংরক্ষিত
+        </button>
+    </nav>
+
+    <!-- UNIQUE BOTOM SHARE SHEET HTML -->
+    <div id="share-backdrop" class="share-backdrop" onclick="closeShareSheet()"></div>
+    <div id="share-sheet" class="share-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+            <h3>শেয়ার করুন</h3>
+            <button class="sheet-close" onclick="closeShareSheet()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="share-grid">
+            <!-- WhatsApp -->
+            <button class="share-option" onclick="shareTo('whatsapp')">
+                <div class="share-icon-wrap wa">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.513 2.262 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.713-1.455L0 24zm11.953-2.138c1.802 0 3.56-.484 5.099-1.399l.366-.217 3.795.995-1.01-3.701.238-.379c.995-1.586 1.52-3.418 1.517-5.293C22.012 6.815 17.525 2.33 12.01 2.33c-2.67 0-5.18 1.04-7.07 2.93a9.917 9.917 0 0 0-2.93 7.08c-.002 5.51 4.486 9.99 10.001 9.99zm5.485-7.518c-.3-.15-1.77-.875-2.046-.975-.276-.1-.476-.15-.676.15s-.776.975-.95 1.175-.35.225-.65.075c-.3-.15-1.267-.467-2.413-1.49-1.002-.894-1.353-2.001-1.553-2.3-.2-.3-.021-.462.129-.611.135-.134.3-.35.45-.525.15-.175.2-.3.3-.5s.05-.375-.025-.525C9.643 8.35 9 6.8 8.75 6.2c-.244-.585-.492-.505-.676-.514-.175-.008-.375-.01-.575-.01-.2 0-.525.075-.8 1.05s-1.05 2.125-1.05 2.25c0 .125.15.25.325.425.175.175.476.311.7.5C7.57 10.425 9.4 12.637 11.75 13.65c2.35 1.013 3.35.8 4.35.7s1.425-.575 1.625-1.125c.2-.55.2-1.025.15-1.125-.05-.1-.25-.2-.55-.35z"/>
+                    </svg>
+                </div>
+                <span>হোয়াটসঅ্যাপ</span>
+            </button>
+            <!-- Facebook -->
+            <button class="share-option" onclick="shareTo('facebook')">
+                <div class="share-icon-wrap fb">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                </div>
+                <span>ফেসবুক</span>
+            </button>
+            <!-- Telegram -->
+            <button class="share-option" onclick="shareTo('telegram')">
+                <div class="share-icon-wrap tg">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.14-.26.26-.53.26l.213-3.047 5.56-5.02c.24-.213-.054-.33-.373-.112l-6.87 4.324-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.46c.536-.196.996.12.824.975z"/>
+                    </svg>
+                </div>
+                <span>টেলিগ্রাম</span>
+            </button>
+            <!-- Twitter/X -->
+            <button class="share-option" onclick="shareTo('twitter')">
+                <div class="share-icon-wrap tw">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                </div>
+                <span>টুইটার (X)</span>
+            </button>
+            <!-- Copy Link -->
+            <button class="share-option" onclick="shareTo('copy')">
+                <div class="share-icon-wrap cp">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                    </svg>
+                </div>
+                <span>লিংক কপি</span>
+            </button>
+            <!-- System Native Share (মোবাইলের যেকোনো সফটওয়্যার শেয়ার বাটন) -->
+            <button class="share-option" onclick="shareTo('system')">
+                <div class="share-icon-wrap sys">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                </div>
+                <span>অন্যান্য অ্যাপ</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Component -->
+    <div id="toast-notification" class="hidden"></div>
+
+    <!-- Technical Logic Javascript -->
+    <script>
+        // SMART USER CONFIGURATION FOR WEB APP HOSTING LINK
+        // AppCreator24 বা লোকালহোস্টের বাইরে শেয়ার লিংক সচল রাখতে এটি প্রয়োজন।
+        // আপনার Netlify বা GitHub Pages লিঙ্কটি এখানে সেট করুন। (যেমন: https://yourname.netlify.app)
+        const APP_URL = "https://your-news-app.netlify.app"; 
+
+        // SMART REDIRECT & DEEP LINK DETECTOR ON INITIAL LOAD
+        // Runs immediately upon script parsing
+        (function handleDeepLinkOnLoad() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const readLink = urlParams.get('read');
+            
+            // Only perform store redirect on mobile devices
+            const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+            if (readLink && isMobileDevice) {
+                // Android/iOS Deep Link Custom URI Scheme
+                const appUri = `bdnews24://article?url=${encodeURIComponent(readLink)}`;
+                // Redirect download URL fallback (App Store / Play Store)
+                const downloadUrl = `https://play.google.com/store/apps/details?id=com.bdnews24.app`;
+
+                // Try opening the app
+                window.location.href = appUri;
+
+                // Fallback store redirect after timeout if app didn't respond
+                const startTime = Date.now();
+                setTimeout(() => {
+                    if (Date.now() - startTime < 2000) {
+                        window.location.href = downloadUrl;
+                    }
+                }, 1500);
+            }
+        })();
+
+        // MANDATORY CONFIGURATION constants
+        const PROXY = "https://api.rss2json.com/v1/api.json?rss_url=";
+
+        const SOURCES = {
+            all: [
+                "https://www.dhakapost.com/rss.xml",
+                "https://www.jagonews24.com/rss/rss.xml",
+                "https://feeds.bbci.co.uk/bengali/rss.xml",
+                "https://www.risingbd.com/rss/rss.xml"
+            ],
+            nation: ["https://www.jagonews24.com/rss/rss.xml"],
+            sports: ["https://www.jagonews24.com/rss/sports.xml", "https://www.dhakapost.com/rss/sports.xml"],
+            politics: ["https://feeds.bbci.co.uk/bengali/rss.xml"],
+            entertainment: ["https://www.risingbd.com/rss/entertainment", "https://www.jagonews24.com/rss/entertainment.xml"],
+            tech: ["https://www.kalbela.com/feed"]
+        };
+
+        const CATS = [
+            { id: 'all', name: 'সব খবর' },
+            { id: 'nation', name: 'বাংলাদেশ' },
+            { id: 'sports', name: 'খেলাধুলা' },
+            { id: 'politics', name: 'রাজনীতি' },
+            { id: 'entertainment', name: 'বিনোদন' },
+            { id: 'tech', name: 'প্রযুক্তি' }
+        ];
+
+        let state = {
+            cat: 'all', 
+            tab: 'home',
+            favs: JSON.parse(localStorage.getItem('dinora_favs') || '[]'),
+            activeArticle: null // Holds current opened article object
+        };
+
+        // Local state for pagination / infinite scroll
+        let loadedNews = [];
+        let itemDisplayLimit = 8;
+        const LOAD_STEP = 8;
+        let isFetching = false;
+        let currentShareItem = null; // Currently selected item to share
+
+        // Custom image placeholder
+        const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=600&q=80';
+
+        // 1. App Init
+        document.addEventListener("DOMContentLoaded", () => {
+            renderCategories();
+            setupScrollEffects();
+            
+            // Load persistent Layout Ads
+            loadTopAd();
+            loadBottomBannerAd();
+            loadMainDocumentAds();
+
+            // Intercept URL parameters to check if shared article auto-open is required
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('read')) {
+                autoOpenSharedArticle();
+            } else {
+                loadFeed();
+            }
+        });
+
+        // 2. Category Chips Rendering
+        function renderCategories() {
+            const container = document.getElementById("categories-container");
+            container.innerHTML = CATS.map(cat => `
+                <button class="chip ${state.cat === cat.id ? 'active' : ''}" 
+                        id="chip-${cat.id}" 
+                        onclick="switchCategory('${cat.id}')">
+                    ${cat.name}
+                </button>
+            `).join('');
+        }
+
+        function switchCategory(catId) {
+            if (state.cat === catId) return;
+            state.cat = catId;
+            
+            // Close opened article if category changes
+            if (state.activeArticle) {
+                closeArticle();
+            }
+
+            // Adjust active class in chips
+            document.querySelectorAll('.chip').forEach(el => el.classList.remove('active'));
+            const activeChip = document.getElementById(`chip-${catId}`);
+            if (activeChip) {
+                activeChip.classList.add('active');
+                activeChip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+
+            // Reset pagination and reload
+            loadedNews = [];
+            itemDisplayLimit = LOAD_STEP;
+            loadFeed();
+        }
+
+        // 3. Bottom Nav and Tab Controller
+        function switchTab(tabId) {
+            if (state.tab === tabId) return;
+            state.tab = tabId;
+
+            // Reset opened article upon tab switches
+            if (state.activeArticle) {
+                closeArticle();
+            }
+
+            document.querySelectorAll('.nav-tab').forEach(el => {
+                if (el.dataset.tab === tabId) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+
+            const categoriesBar = document.getElementById('categories-container');
+            const topBar = document.getElementById('top-bar');
+            const topAdBox = document.getElementById('top-ad-container');
+            const bottomAdBox = document.getElementById('bottom-ad-container');
+
+            if (tabId === 'home') {
+                categoriesBar.classList.remove('hidden');
+                topAdBox.classList.remove('hidden');
+                bottomAdBox.classList.remove('hidden');
+                document.body.style.paddingTop = "110px";
+                loadFeed();
+            } else {
+                categoriesBar.classList.add('hidden');
+                topAdBox.classList.add('hidden');
+                bottomAdBox.classList.add('hidden');
+                document.body.style.paddingTop = "65px";
+                renderSavedFeed();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetToHome(e) {
+            e.preventDefault();
+            switchTab('home');
+            switchCategory('all');
+        }
+
+        // 4. RSS Feed Aggregator & Filtering Logic with Tech Category Fallback
+        async function loadFeed() {
+            if (state.tab !== 'home') return;
+            
+            showSkeleton(true);
+            toggleEmptyState(false);
+            isFetching = true;
+
+            const urls = SOURCES[state.cat] || [];
+            if (urls.length === 0) {
+                renderNewsCards([]);
+                showSkeleton(false);
+                isFetching = false;
+                return;
+            }
+
+            try {
+                let allItems = await fetchFeedsForCategory(state.cat);
+
+                loadedNews = allItems;
+                renderNewsCards(loadedNews.slice(0, itemDisplayLimit));
+
+            } catch (error) {
+                console.error("Error gathering feeds:", error);
+                toggleEmptyState(true, "সংবাদ লোড করতে সমস্যা হচ্ছে। অনুগ্রহ করে আবার চেষ্টা করুন।");
+            } finally {
+                showSkeleton(false);
+                isFetching = false;
+            }
+        }
+
+        async function fetchFeedsForCategory(catId, isFallbackCall = false) {
+            const urls = SOURCES[catId] || [];
+            if (urls.length === 0) return [];
+
+            const fetchPromises = urls.map(url => 
+                fetch(`${PROXY}${encodeURIComponent(url)}`)
+                    .then(res => res.ok ? res.json() : null)
+                    .then(data => (data && data.status === 'ok') ? data.items : [])
+                    .catch(() => [])
+            );
+
+            const feedsResults = await Promise.all(fetchPromises);
+            let allItems = feedsResults.flat();
+            
+            const seenTitles = new Set();
+            allItems = allItems.filter(item => {
+                const cleanTitle = (item.title || '').trim().toLowerCase();
+                if (!cleanTitle || seenTitles.has(cleanTitle)) {
+                    return false;
+                }
+                seenTitles.add(cleanTitle);
+                return true;
+            });
+
+            allItems.sort((a, b) => {
+                const dateA = a.pubDate ? new Date(a.pubDate) : new Date(0);
+                const dateB = b.pubDate ? new Date(b.pubDate) : new Date(0);
+                return dateB - dateA;
+            });
+
+            if (allItems.length === 0 && catId === 'tech' && !isFallbackCall) {
+                const fallbackFeeds = await fetchFeedsForCategory('all', true);
+                const techKeywords = [
+                    'প্রযুক্তি', 'টেকনোলজি', 'মোবাইল', 'স্মার্টফোন', 'ইন্টারনেট', 'ফেসবুক', 
+                    'গুগল', 'অ্যাপল', 'সফটওয়্যার', 'এআই', 'কম্পিউটার', 'চ্যাটজিপিটি', 
+                    'রোবট', 'মহাকাশ', 'বিজ্ঞান', 'ডিভাইস', 'অ্যাপ', 'আইটি', 'আইফোন', 'সাইবার',
+                    'tech', 'technology', 'mobile', 'smartphone', 'internet', 'facebook', 
+                    'google', 'apple', 'software', 'ai', 'computer', 'chatgpt', 'robot', 
+                    'space', 'science', 'device', 'app', 'it', 'iphone', 'cyber'
+                ];
+                allItems = fallbackFeeds.filter(item => {
+                    const title = (item.title || "").toLowerCase();
+                    const desc = (item.description || "").toLowerCase();
+                    return techKeywords.some(keyword => title.includes(keyword) || desc.includes(keyword));
+                });
+            }
+
+            return allItems;
+        }
+
+        // 5. Saved Items (Favorites) Renderer
+        function renderSavedFeed() {
+            toggleEmptyState(false);
+            if (state.favs.length === 0) {
+                document.getElementById('news-feed').innerHTML = '';
+                toggleEmptyState(true, "আপনার সংরক্ষিত কোনো খবর নেই।");
+                return;
+            }
+            renderNewsCards(state.favs);
+        }
+
+        // 6. News Cards UI Rendering
+        function renderNewsCards(items) {
+            const feedContainer = document.getElementById('news-feed');
+            
+            if (items.length === 0) {
+                feedContainer.innerHTML = '';
+                toggleEmptyState(true, "এই ক্যাটাগরিতে কোনো সংবাদ পাওয়া যায়নি।");
+                return;
+            }
+
+            // Map and generate card items + ad slot placeholders
+            const cardsHTML = items.map((item, index) => {
+                const imgUrl = extractImage(item);
+                const source = getSourceLabel(item.link || item.guid);
+                const relativeTime = getRelativeTimeBengali(item.pubDate);
+                const cleanDesc = cleanDescription(item.description || item.content);
+                const isItemFav = isSaved(item);
+
+                const serializedItem = encodeURIComponent(JSON.stringify(item));
+
+                return `
+                    <article class="news-card">
+                        <div class="card-img-wrapper">
+                            <img class="card-img" 
+                                 src="${imgUrl}" 
+                                 alt="${escapeHTML(item.title)}"
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.src='${FALLBACK_IMAGE}';">
+                        </div>
+                        <div class="card-content">
+                            <div class="card-meta">
+                                <span class="source-tag">${source}</span>
+                                <span class="time-tag">${relativeTime}</span>
+                            </div>
+                            <h2 class="card-title">${escapeHTML(item.title)}</h2>
+                            <p class="card-description">${escapeHTML(cleanDesc)}</p>
+                        </div>
+                        <div class="card-footer">
+                            <button onclick="openArticle('${serializedItem}')" class="read-more-btn">
+                                বিস্তারিত পড়ুন 
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </button>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <!-- Professional Bottom Sheet Share Button -->
+                                <button class="share-btn" onclick="shareArticle('${serializedItem}')" aria-label="Share Article">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
+                                        <circle cx="18" cy="5" r="3"></circle>
+                                        <circle cx="6" cy="12" r="3"></circle>
+                                        <circle cx="18" cy="19" r="3"></circle>
+                                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                                    </svg>
+                                </button>
+                                <button class="heart-btn ${isItemFav ? 'active' : ''}" 
+                                        onclick="toggleFav(this, '${serializedItem}')" 
+                                        aria-label="Save Article">
+                                    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Ad slot placed dynamically after each news card -->
+                    <div class="ad-container">
+                        <span class="ad-label">বিজ্ঞাপন</span>
+                        <div class="ad-iframe-wrapper" id="ad-slot-${index}"></div>
+                    </div>
+                `;
+            }).join('');
+
+            feedContainer.innerHTML = cardsHTML;
+
+            // Inject the dynamic isolated middle ads
+            populateMiddleAds(items.length);
+        }
+
+        // --- IN-APP READER LOGIC (OPEN/CLOSE DETAILS) ---
+        function openArticle(encodedItem) {
+            const item = JSON.parse(decodeURIComponent(encodedItem));
+            state.activeArticle = item;
+
+            // Hide news list feed, show details view
+            document.getElementById('news-feed').classList.add('hidden');
+            document.getElementById('article-detail-view').classList.remove('hidden');
+
+            // Temporary hide categories bar for neat reading space
+            document.getElementById('categories-container').classList.add('hidden');
+            document.body.style.paddingTop = "65px";
+
+            const imgUrl = extractImage(item);
+            const source = getSourceLabel(item.link || item.guid);
+            const relativeTime = getRelativeTimeBengali(item.pubDate);
+            const fullContent = item.content || item.description || "এই খবরের কোনো অতিরিক্ত বর্ণনা পাওয়া যায়নি। মূল খবর পড়ার জন্য নিচের লিংকে ক্লিক করুন।";
+            
+            // Generate related articles from active tab/category (excluding current article)
+            // Grab up to 15 related articles (12-17 range)
+            const activeList = (state.tab === 'saved') ? state.favs : loadedNews;
+            const relatedArticles = activeList
+                .filter(n => n.title !== item.title && n.link !== item.link)
+                .slice(0, 15); 
+
+            let relatedHTML = "";
+            if (relatedArticles.length > 0) {
+                relatedHTML = `
+                    <div class="related-news-section" style="margin-top: 32px; border-top: 1px solid var(--border); padding-top: 24px;">
+                        <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+                                <line x1="4" y1="22" x2="4" y2="15"></line>
+                            </svg>
+                            আরো পড়ুন (সম্পর্কিত খবর)
+                        </h3>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            ${relatedArticles.map(relItem => {
+                                const relImg = extractImage(relItem);
+                                const relSource = getSourceLabel(relItem.link || relItem.guid);
+                                const relTime = getRelativeTimeBengali(relItem.pubDate);
+                                const relSerialized = encodeURIComponent(JSON.stringify(relItem));
+                                return `
+                                    <div class="related-card" onclick="openArticle('${relSerialized}')">
+                                        <img src="${relImg}" onerror="this.onerror=null; this.src='${FALLBACK_IMAGE}';" style="width: 80px; height: 50px; object-fit: cover; border-radius: 6px; background-color: #E5E7EB;">
+                                        <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+                                            <div style="display: flex; align-items: center; gap: 6px; font-size: 0.75rem;">
+                                                <span style="color: var(--primary); font-weight: 600;">${relSource}</span>
+                                                <span style="color: var(--text-muted);">&#8226;</span>
+                                                <span style="color: var(--text-muted);">${relTime}</span>
+                                            </div>
+                                            <h4 style="font-size: 0.95rem; font-weight: 700; line-height: 1.3; color: var(--text-main); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0;">
+                                                ${escapeHTML(relItem.title)}
+                                            </h4>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Layout detail injection - Top Ad and Bottom Ad containers remain static outside
+            const articleHTML = `
+                <div class="article-detail-card">
+                    <button class="back-btn" onclick="closeArticle()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        ফিরে যান
+                    </button>
+                    
+                    <div class="card-img-wrapper" style="margin-top: 16px;">
+                        <img class="card-img" src="${imgUrl}" alt="${escapeHTML(item.title)}" onerror="this.onerror=null; this.src='${FALLBACK_IMAGE}';">
+                    </div>
+
+                    <div class="card-content" style="padding: 16px 0 0 0;">
+                        <div class="card-meta">
+                            <span class="source-tag">${source}</span>
+                            <span class="time-tag">${relativeTime}</span>
+                        </div>
+                        <h1 style="font-size: 1.4rem; font-weight: 700; line-height: 1.4; margin-top: 12px; color: var(--text-main);">
+                            ${escapeHTML(item.title)}
+                        </h1>
+                        <div class="article-detail-body" style="font-size: 1.05rem; line-height: 1.6; color: var(--text-muted); margin-top: 16px;">
+                            ${fullContent}
+                        </div>
+                        <div style="margin-top: 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                            <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="original-link-btn">
+                                মূল ওয়েবসাইটে পড়ুন
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                    <polyline points="15 3 21 3 21 9"></polyline>
+                                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                                </svg>
+                            </a>
+                            <!-- In-App Pro Share Sheet Action Button -->
+                            <button class="original-link-btn" onclick="shareArticle('${encodedItem}')" style="background-color: #374151;">
+                                শেয়ার করুন
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                                    <circle cx="18" cy="5" r="3"></circle>
+                                    <circle cx="6" cy="12" r="3"></circle>
+                                    <circle cx="18" cy="19" r="3"></circle>
+                                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Related News Section -->
+                    ${relatedHTML}
+                </div>
+            `;
+
+            document.getElementById('article-detail-view').innerHTML = articleHTML;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeArticle() {
+            state.activeArticle = null;
+            document.getElementById('article-detail-view').classList.add('hidden');
+            document.getElementById('news-feed').classList.remove('hidden');
+
+            // Restore category bar layout (only if user is on Home tab)
+            if (state.tab === 'home') {
+                document.getElementById('categories-container').classList.remove('hidden');
+                document.body.style.paddingTop = "110px";
+            }
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        // --- PRO SHARE BOTTOM SHEET CONTROLLER ---
+        function shareArticle(encodedItem) {
+            // Save the selected item in memory
+            currentShareItem = JSON.parse(decodeURIComponent(encodedItem));
+            
+            // Show custom bottom sheet and backdrop smoothly
+            document.getElementById('share-backdrop').classList.add('show');
+            document.getElementById('share-sheet').classList.add('show');
+        }
+
+        function closeShareSheet() {
+            document.getElementById('share-backdrop').classList.remove('show');
+            document.getElementById('share-sheet').classList.remove('show');
+            currentShareItem = null;
+        }
+
+        // --- DYNAMIC SHARE ROUTER ---
+        function shareTo(platform) {
+            if (!currentShareItem) return;
+
+            const item = currentShareItem;
+            
+            // Detect domain to dynamically build share link
+            // If APP_URL is correctly edited by user, use it. Otherwise, use page context origin.
+            const baseDomain = (APP_URL && !APP_URL.includes("your-news-app")) 
+                ? APP_URL 
+                : (window.location.origin + window.location.pathname);
+
+            const shareUrl = `${baseDomain}?read=${encodeURIComponent(item.link)}`;
+            const shareTitle = item.title;
+            const shareText = `BD News 24-এ খবরটি পড়ুন: ${item.title}`;
+
+            if (platform === 'whatsapp') {
+                const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`;
+                window.open(url, '_blank');
+            } else if (platform === 'facebook') {
+                const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+                window.open(url, '_blank');
+            } else if (platform === 'telegram') {
+                const url = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+                window.open(url, '_blank');
+            } else if (platform === 'twitter') {
+                const url = `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+                window.open(url, '_blank');
+            } else if (platform === 'copy') {
+                copyTextToClipboard(shareUrl);
+                showToast("লিংক কপি হয়েছে! বন্ধুদের সাথে শেয়ার করুন।");
+            } else if (platform === 'system') {
+                // SYSTEM SHARE SHEET (মোবাইলের যেকোনো সফটওয়্যার শেয়ার করার সিস্টেম ট্রিপার)
+                if (navigator.share) {
+                    navigator.share({
+                        title: shareTitle,
+                        text: shareText,
+                        url: shareUrl
+                    })
+                    .then(() => console.log('Successful Native System Share'))
+                    .catch((err) => console.log('System share failed/canceled:', err));
+                } else {
+                    // Fallback alert on browsers that completely block native sharing
+                    showToast("দুঃখিত, এই ব্রাউজারটিতে সরাসরি সিস্টেম শেয়ার সাপোর্ট করছে না।");
+                }
+            }
+
+            // Close sheet after action
+            closeShareSheet();
+        }
+
+        function copyTextToClipboard(text) {
+            const tempTextarea = document.createElement("textarea");
+            document.body.appendChild(tempTextarea);
+            tempTextarea.value = text;
+            tempTextarea.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempTextarea);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 300);
+            }, 2500);
+        }
+
+        // AUTO-OPEN ACTION WHEN VISITED THROUGH A SHARED DEEP LINK
+        async function autoOpenSharedArticle() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const readLink = urlParams.get('read');
+            if (!readLink) return;
+
+            showSkeleton(true);
+            toggleEmptyState(false);
+
+            // Fetch and search across 'all' feed sources to find the requested shared link
+            const articles = await fetchFeedsForCategory('all');
+            const targetArticle = articles.find(n => n.link === readLink);
+
+            if (targetArticle) {
+                showSkeleton(false);
+                const serialized = encodeURIComponent(JSON.stringify(targetArticle));
+                openArticle(serialized);
+            } else {
+                // If article cannot be found (possibly old/archived), display graceful fallback message
+                showSkeleton(false);
+                toggleEmptyState(true, "দুঃখিত, খবরটি খুঁজে পাওয়া যায়নি বা এটি পুরনো হয়ে গেছে।");
+            }
+        }
+
+        // 7. Dynamic Middle Ads Injector (300x250)
+        function populateMiddleAds(count) {
+            for (let i = 0; i < count; i++) {
+                const wrapper = document.getElementById(`ad-slot-${i}`);
+                if (wrapper && wrapper.children.length === 0) {
+                    const iframe = document.createElement('iframe');
+                    iframe.style.width = '300px';
+                    iframe.style.height = '250px';
+                    iframe.style.border = 'none';
+                    iframe.style.margin = '0 auto';
+                    iframe.style.display = 'block';
+
+                    wrapper.appendChild(iframe);
+
+                    const adCode = `
+                        <!DOCTYPE html>
+                        <html>
+                        <head>
+                            <style>body { margin:0; padding:0; display:flex; justify-content:center; align-items:center; }</style>
+                        </head>
+                        <body>
+                            <script>
+                                window.atOptions = {
+                                    'key' : '22dab186d721a915d64adad678fb3902',
+                                    'format' : 'iframe',
+                                    'height' : 250,
+                                    'width' : 300,
+                                    'params' : {}
+                                };
+                            <\/script>
+                            <script src="https://bredsoy.com/22dab186d721a915d64adad678fb3902/invoke.js"><\/script>
+                        </body>
+                        </html>
+                    `;
+
+                    const doc = iframe.contentDocument || iframe.contentWindow.document;
+                    doc.open();
+                    doc.write(adCode);
+                    doc.close();
+                }
+            }
+        }
+
+        // 8. Load persistent Top Ad (468x60)
+        function loadTopAd() {
+            const wrapper = document.getElementById('top-ad-iframe-wrapper');
+            if (wrapper && wrapper.children.length === 0) {
+                const iframe = document.createElement('iframe');
+                iframe.style.width = '468px';
+                iframe.style.height = '60px';
+                iframe.style.border = 'none';
+                iframe.style.display = 'block';
+                wrapper.appendChild(iframe);
+
+                const adCode = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <style>body { margin:0; padding:0; display:flex; justify-content:center; align-items:center; }</style>
+                    </head>
+                    <body>
+                        <script>
+                            window.atOptions = {
+                                'key' : '9075340d45fdf81bc5976190929d4a3e',
+                                'format' : 'iframe',
+                                'height' : 60,
+                                'width' : 468,
+                                'params' : {}
+                            };
+                        <\/script>
+                        <script src="https://bredsoy.com/9075340d45fdf81bc5976190929d4a3e/invoke.js"><\/script>
+                    </body>
+                    </html>
+                `;
+
+                const doc = iframe.contentDocument || iframe.contentWindow.document;
+                doc.open();
+                doc.write(adCode);
+                doc.close();
+            }
+        }
+
+        // 9. Load Bottom Banner Ad (320x50)
+        function loadBottomBannerAd() {
+            const wrapper = document.getElementById('bottom-banner-iframe-wrapper');
+            if (wrapper && wrapper.children.length === 0) {
+                const iframe = document.createElement('iframe');
+                iframe.style.width = '320px';
+                iframe.style.height = '50px';
+                iframe.style.border = 'none';
+                iframe.style.display = 'block';
+                wrapper.appendChild(iframe);
+
+                const adCode = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <style>body { margin:0; padding:0; display:flex; justify-content:center; align-items:center; }</style>
+                    </head>
+                    <body>
+                        <script>
+                            window.atOptions = {
+                                'key' : 'ece566704d9c14ffc7880cffd586dbf6',
+                                'format' : 'iframe',
+                                'height' : 50,
+                                'width' : 320,
+                                'params' : {}
+                            };
+                        <\/script>
+                        <script src="https://bredsoy.com/ece566704d9c14ffc7880cffd586dbf6/invoke.js"><\/script>
+                    </body>
+                    </html>
+                `;
+
+                const doc = iframe.contentDocument || iframe.contentWindow.document;
+                doc.open();
+                doc.write(adCode);
+                doc.close();
+            }
+        }
+
+        // 10. Load Direct Global JS scripts & Native Containers
+        function loadMainDocumentAds() {
+            // A. Native widget ad script
+            const script1 = document.createElement('script');
+            script1.async = true;
+            script1.setAttribute('data-cfasync', 'false');
+            script1.src = "https://bredsoy.com/0e5ac0578648ff355cf9b31ac5c7ddc7/invoke.js";
+            document.body.appendChild(script1);
+
+            // B. Direct popunder/social script
+            const script2 = document.createElement('script');
+            script2.src = "https://bredsoy.com/ee/9c/ea/ee9ceade6991b65d219265078f7f0943.js";
+            document.body.appendChild(script2);
+        }
+
+        // 11. Extract Image Helper
+        function extractImage(item) {
+            if (item.enclosure && item.enclosure.link) {
+                return item.enclosure.link;
+            }
+            if (item.thumbnail) {
+                return item.thumbnail;
+            }
+            if (item.description) {
+                const imgRegex = /<img[^>]+src="([^">]+)"/i;
+                const match = item.description.match(imgRegex);
+                if (match && match[1]) {
+                    return match[1];
+                }
+            }
+            return FALLBACK_IMAGE;
+        }
+
+        // 12. Description cleaner
+        function cleanDescription(htmlString) {
+            if (!htmlString) return '';
+            const stripped = htmlString.replace(/<\/?[^>]+(>|$)/g, "");
+            return stripped.trim();
+        }
+
+        // 13. Source Label Translator
+        function getSourceLabel(link) {
+            if (!link) return "সংবাদ মাধ্যম";
+            const url = link.toLowerCase();
+            if (url.includes("dhakapost")) return "ঢাকা পোস্ট";
+            if (url.includes("jagonews")) return "জাগো নিউজ";
+            if (url.includes("bbc")) return "BBC বাংলা";
+            if (url.includes("risingbd")) return "রাইজিং বিডি";
+            if (url.includes("kalbela")) return "কালবেলা";
+            return "সংবাদ মাধ্যম";
+        }
+
+        // 14. Relative Time Formatter in Bengali
+        function getRelativeTimeBengali(pubDateStr) {
+            if (!pubDateStr) return 'এইমাত্র';
+            const pubDate = new Date(pubDateStr);
+            const now = new Date();
+            const diffMs = now - pubDate;
+            const diffSecs = Math.floor(diffMs / 1000);
+            const diffMins = Math.floor(diffSecs / 60);
+            const diffHours = Math.floor(diffMins / 60);
+            const diffDays = Math.floor(diffHours / 24);
+
+            const toBengaliNumber = (num) => {
+                const bnNums = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+                return num.toString().split('').map(char => bnNums[char] || char).join('');
+            };
+
+            if (diffMins < 1) return 'এইমাত্র';
+            if (diffMins < 60) return `${toBengaliNumber(diffMins)} মিনিট আগে`;
+            if (diffHours < 24) return `${toBengaliNumber(diffHours)} ঘণ্টা আগে`;
+            if (diffDays < 30) return `${toBengaliNumber(diffDays)} দিন আগে`;
+            
+            return pubDate.toLocaleDateString('bn-BD');
+        }
+
+        // 15. LocalStorage Favorite logic
+        function isSaved(item) {
+            return state.favs.some(fav => fav.link === item.link || fav.title === item.title);
+        }
+
+        function toggleFav(button, encodedItem) {
+            const item = JSON.parse(decodeURIComponent(encodedItem));
+            const index = state.favs.findIndex(fav => fav.link === item.link || fav.title === item.title);
+            
+            if (index > -1) {
+                state.favs.splice(index, 1);
+                button.classList.remove('active');
+            } else {
+                state.favs.push(item);
+                button.classList.add('active');
+            }
+
+            localStorage.setItem('dinora_favs', JSON.stringify(state.favs));
+
+            if (state.tab === 'saved') {
+                renderSavedFeed();
+            }
+        }
+
+        // 16. Infinite Scroll implementation
+        window.addEventListener('scroll', () => {
+            if (state.tab !== 'home' || isFetching || state.activeArticle) return;
+
+            if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 350) {
+                if (itemDisplayLimit < loadedNews.length) {
+                    itemDisplayLimit += LOAD_STEP;
+                    renderNewsCards(loadedNews.slice(0, itemDisplayLimit));
+                }
+            }
+        });
+
+        // 17. Smart Scroll Direction Detector
+        function setupScrollEffects() {
+            let lastScrollY = window.scrollY;
+            const topBar = document.getElementById('top-bar');
+            const bottomNav = document.getElementById('bottom-nav');
+            const threshold = 12;
+
+            window.addEventListener('scroll', () => {
+                const currentScrollY = window.scrollY;
+                const scrollDiff = Math.abs(currentScrollY - lastScrollY);
+
+                if (scrollDiff < threshold) return;
+
+                if (currentScrollY > lastScrollY && currentScrollY > 120) {
+                    topBar.classList.add('hide');
+                    bottomNav.classList.add('hide');
+                } else {
+                    topBar.classList.remove('hide');
+                    bottomNav.classList.remove('hide');
+                }
+
+                lastScrollY = currentScrollY;
+            });
+        }
+
+        // 18. UI State Helpers
+        function showSkeleton(isVisible) {
+            const skeleton = document.getElementById('skeleton-loader');
+            if (isVisible) {
+                skeleton.classList.remove('hidden');
+            } else {
+                skeleton.classList.add('hidden');
+            }
+        }
+
+        // Toggle app empty / loader states gracefully
+        function toggleEmptyState(isVisible, message = '') {
+            const emptyState = document.getElementById('empty-state');
+            const emptyMessage = document.getElementById('empty-message');
+            if (isVisible) {
+                emptyMessage.textContent = message;
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+    </script>
+</body>
+</html>
